@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Kalkulator Rubrik A4</title>
+
+<style>
+body {
+    font-family: Arial;
+    padding: 10px;
+    margin: 0;
+    font-size: 13px;
+    max-width: 750px; /* muat saiz A4 potret */
+}
+
+h1, h2, h3 { margin: 8px 0; }
+
+input { padding: 3px; margin: 2px; font-size: 12px; }
+button { padding: 5px 10px; margin: 5px 0; font-size: 12px; cursor: pointer; }
+
+.kriteria-box {
+    border: 1px solid #999;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    background: #fafafa;
+}
+
+.sub-box {
+    margin-left: 15px;
+    border-left: 2px solid #ccc;
+    padding-left: 8px;
+    margin-top: 3px;
+}
+
+.result-box {
+    font-weight: bold; 
+    color: #006600; 
+    margin-top: 5px;
+}
+
+/* Untuk print A4 */
+@media print {
+    body { margin: 0; padding: 5px; }
+    button { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Kalkulator Rubrik Pencapaian Pelajar</h1>
+
+<section>
+<b>Tajuk Penilaian:</b><br>
+<input type="text" id="tajukPenilaian" style="width: 95%;" placeholder="Contoh: Penilaian Amali Sistem Automasi">
+</section>
+
+<section>
+<b>Bilangan Kriteria:</b><br>
+<input type="number" id="numKriteria" style="width:80px;" placeholder="cth: 3">
+<button onclick="generateKriteria()">Jana</button>
+</section>
+
+<div id="rubrikForm"></div>
+
+<button onclick="kiraKeseluruhan()">Kira Jumlah</button>
+
+<h2>Jumlah Keseluruhan Pelajar: <span id="totalMarkah">0</span></h2>
+
+<script>
+function generateKriteria() {
+    let n = document.getElementById("numKriteria").value;
+    let form = document.getElementById("rubrikForm");
+    form.innerHTML = "";
+
+    for (let i = 1; i <= n; i++) {
+        form.innerHTML += `
+        <div class="kriteria-box" id="kbox_${i}">
+            <h3>Kriteria ${i}</h3>
+
+            Markah Penuh Kriteria:
+            <input type="number" id="k_total_${i}" style="width:60px;"><br>
+
+            Bilangan Sub-Kriteria:
+            <input type="number" id="sub_${i}" style="width:60px;" onchange="generateSub(${i})"><br>
+
+            <div id="subArea_${i}"></div>
+
+            <button onclick="kiraKriteria(${i})">Kira Kriteria Ini</button>
+
+            <div class="result-box" id="result_${i}"></div>
+        </div>
+        `;
+    }
+}
+
+function generateSub(i) {
+    let bil = document.getElementById(`sub_${i}`).value;
+    let area = document.getElementById(`subArea_${i}`);
+    area.innerHTML = "";
+
+    for (let j = 1; j <= bil; j++) {
+        area.innerHTML += `
+        <div class="sub-box">
+            <b>SK${j}</b><br>
+            Markah Penuh:
+            <input type="number" id="sk_markah_${i}_${j}" style="width:50px;">
+            Skor (1-4):
+            <input type="number" id="s_${i}_${j}" min="1" max="4" style="width:50px;">
+        </div>
+        `;
+    }
+}
+
+function kiraKriteria(i) {
+    let bilSub = document.getElementById(`sub_${i}`).value;
+    let jumlahKriteria = 0;
+
+    for (let j = 1; j <= bilSub; j++) {
+        let maxMark = Number(document.getElementById(`sk_markah_${i}_${j}`).value);
+        let skor = Number(document.getElementById(`s_${i}_${j}`).value);
+
+        let peratus = skor / 4;
+        let hasil = peratus * maxMark;
+
+        jumlahKriteria += hasil;
+    }
+
+    document.getElementById(`result_${i}`).innerHTML =
+        `Markah Kriteria: ${jumlahKriteria.toFixed(2)}`;
+
+    document.getElementById(`kbox_${i}`).setAttribute("data-markah", jumlahKriteria);
+}
+
+function kiraKeseluruhan() {
+    let n = document.getElementById("numKriteria").value;
+    let total = 0;
+
+    for (let i = 1; i <= n; i++) {
+        let mk = Number(document.getElementById(`kbox_${i}`).getAttribute("data-markah") || 0);
+        total += mk;
+    }
+
+    document.getElementById("totalMarkah").innerText = total.toFixed(2);
+}
+</script>
+
+</body>
+</html>
